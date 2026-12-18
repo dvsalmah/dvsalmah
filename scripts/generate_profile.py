@@ -303,6 +303,53 @@ def render_lang_badge(x: float, y: float, lang: str, size: int = 16) -> str:
         f'font-family="{FONT_MONO}" font-size="{fs}" font-weight="700" fill="#0b1120">{abbr}</text>'
     )
 
+def render_pilot(data: dict[str, Any]) -> str:
+    w, h = 840, 176
+    user = data["user"]
+    name = user.get("name") or USERNAME
+    bio = f"Code enthusiast. Turning caffeine into commits."
+    stats = f"{data['followers']} followers · {data['repo_count']} repositories · ★ {data['total_stars']} stars"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Pilot">
+  <defs>
+    <clipPath id="pilot-clip"><circle cx="730" cy="110" r="62"/></clipPath>
+  </defs>
+  <rect width="{w}" height="{h}" rx="14" fill="{BG_CARD}" stroke="{BORDER}" stroke-width="1.2"/>
+  <text x="32" y="40" font-family="{FONT_MONO}" font-size="11.5" font-weight="600" letter-spacing="1.6" fill="{CYAN}">Hi There !</text>
+  <text x="32" y="82" font-family="{FONT_SANS}" font-size="34" font-weight="800" fill="{TEXT_PRIMARY}">I'm {esc(name)}</text>
+  <text x="32" y="112" font-family="{FONT_SANS}" font-size="14.5" fill="{TEXT_MUTED}">{esc(trunc(bio, 80))}</text>
+  <text x="32" y="148" font-family="{FONT_MONO}" font-size="12.5" fill="{TEXT_MUTED}">{esc(stats)}</text>
+</svg>"""
+
+def render_power_ups(data: dict[str, Any]) -> str:
+    top5 = data["lang_bytes"].most_common(5)
+    total_bytes = sum(data["lang_bytes"].values()) or 1
+    row_h = 38
+    w = 840
+    h = 74 + len(top5) * row_h + 16
+
+    bar_x = 220
+    bar_w = 530
+
+    rows = []
+    for idx, (lang, size) in enumerate(top5):
+        ry = 68 + idx * row_h
+        pct = max(1, round((size / total_bytes) * 100))
+        fill_w = max(10, (pct / 100) * bar_w)
+        color = lang_color(lang)
+        rows.append(
+            render_lang_badge(32, ry + 4, lang, 18)
+            + f'<text x="60" y="{ry + 18}" font-family="{FONT_SANS}" font-size="14" font-weight="700" fill="{TEXT_PRIMARY}">{esc(trunc(lang, 18))}</text>'
+            + f'<rect x="{bar_x}" y="{ry + 6}" width="{bar_w}" height="12" rx="6" fill="{TRACK}"/>'
+            + f'<rect x="{bar_x}" y="{ry + 6}" width="{fill_w:.1f}" height="12" rx="6" fill="{color}"/>'
+            + f'<text x="{w - 32}" y="{ry + 17}" text-anchor="end" font-family="{FONT_MONO}" font-size="12.5" fill="{TEXT_MUTED}">{pct}%</text>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Power-Ups">
+  <rect width="{w}" height="{h}" rx="14" fill="{BG_CARD}" stroke="{BORDER}" stroke-width="1.2"/>
+  <text x="32" y="40" font-family="{FONT_MONO}" font-size="11.5" font-weight="600" letter-spacing="1.6" fill="{CYAN}">POWER-UPS</text>
+  {''.join(rows)}
+</svg>"""
+
 
 def render_signal_run_hero(data: dict[str, Any]) -> str:
     w, h = 840, 340
@@ -400,85 +447,6 @@ def render_signal_run_hero(data: dict[str, Any]) -> str:
   <text x="{w - 28}" y="314" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="{TEXT_MUTED}">github.com/{esc(USERNAME)}</text>
 </svg>"""
 
-
-def render_pilot(data: dict[str, Any]) -> str:
-    w, h = 840, 224
-    user = data["user"]
-    name = user.get("name") or USERNAME
-    bio = f"Code enthusiast. Turning caffeine into commits."
-    stats = f"{data['followers']} followers · {data['repo_count']} repositories · ★ {data['total_stars']} stars"
-
-    socials = [
-        ("Website", "https://dealovaa.space"),
-        ("LinkedIn", "https://www.linkedin.com/in/dealova-ns"),
-        ("Instagram", "https://www.instagram.com/dnabs_"),
-        ("Email", "mailto:dealovasalmah12@gmail.com"),
-    ]
-    social_pills = []
-    sx = 32
-    sy = 172
-    for label, url in socials:
-        pw = len(label) * 7.5 + 26
-        social_pills.append(
-            f'<a href="{esc(url)}" target="_blank">'
-            f'<rect x="{sx:.1f}" y="{sy}" width="{pw:.1f}" height="26" rx="13" fill="{BG_SUBCARD}" stroke="{BORDER}" stroke-width="1.2"/>'
-            f'<text x="{sx + pw / 2:.1f}" y="{sy + 17}" text-anchor="middle" font-family="{FONT_MONO}" font-size="11" font-weight="600" fill="{CYAN}">{esc(label)}</text>'
-            f'</a>'
-        )
-        sx += pw + 10
-
-    avatar_uri = data["avatar_uri"]
-    avatar_el = (
-        f'<image href="{avatar_uri}" x="668" y="48" width="124" height="124" clip-path="url(#pilot-clip)"/>'
-        if avatar_uri
-        else '<circle cx="730" cy="110" r="62" fill="#1e293b"/>'
-    )
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Pilot">
-  <defs>
-    <clipPath id="pilot-clip"><circle cx="730" cy="110" r="62"/></clipPath>
-  </defs>
-  <rect width="{w}" height="{h}" rx="14" fill="{BG_CARD}" stroke="{BORDER}" stroke-width="1.2"/>
-  <text x="32" y="40" font-family="{FONT_MONO}" font-size="11.5" font-weight="600" letter-spacing="1.6" fill="{CYAN}">PILOT</text>
-  <text x="32" y="82" font-family="{FONT_SANS}" font-size="34" font-weight="800" fill="{TEXT_PRIMARY}">{esc(name)}</text>
-  <text x="32" y="112" font-family="{FONT_SANS}" font-size="14.5" fill="{TEXT_MUTED}">{esc(trunc(bio, 80))}</text>
-  <text x="32" y="148" font-family="{FONT_MONO}" font-size="12.5" fill="{TEXT_MUTED}">{esc(stats)}</text>
-  {''.join(social_pills)}
-
-  <circle cx="730" cy="110" r="65" fill="none" stroke="{CYAN}" stroke-width="2.5" stroke-opacity="0.85"/>
-  {avatar_el}
-</svg>"""
-
-def render_power_ups(data: dict[str, Any]) -> str:
-    top5 = data["lang_bytes"].most_common(5)
-    total_bytes = sum(data["lang_bytes"].values()) or 1
-    row_h = 38
-    w = 840
-    h = 74 + len(top5) * row_h + 16
-
-    bar_x = 220
-    bar_w = 530
-
-    rows = []
-    for idx, (lang, size) in enumerate(top5):
-        ry = 68 + idx * row_h
-        pct = max(1, round((size / total_bytes) * 100))
-        fill_w = max(10, (pct / 100) * bar_w)
-        color = lang_color(lang)
-        rows.append(
-            render_lang_badge(32, ry + 4, lang, 18)
-            + f'<text x="60" y="{ry + 18}" font-family="{FONT_SANS}" font-size="14" font-weight="700" fill="{TEXT_PRIMARY}">{esc(trunc(lang, 18))}</text>'
-            + f'<rect x="{bar_x}" y="{ry + 6}" width="{bar_w}" height="12" rx="6" fill="{TRACK}"/>'
-            + f'<rect x="{bar_x}" y="{ry + 6}" width="{fill_w:.1f}" height="12" rx="6" fill="{color}"/>'
-            + f'<text x="{w - 32}" y="{ry + 17}" text-anchor="end" font-family="{FONT_MONO}" font-size="12.5" fill="{TEXT_MUTED}">{pct}%</text>'
-        )
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Power-Ups">
-  <rect width="{w}" height="{h}" rx="14" fill="{BG_CARD}" stroke="{BORDER}" stroke-width="1.2"/>
-  <text x="32" y="40" font-family="{FONT_MONO}" font-size="11.5" font-weight="600" letter-spacing="1.6" fill="{CYAN}">POWER-UPS</text>
-  {''.join(rows)}
-</svg>"""
-
 def render_loadout() -> str:
     w = 840
     groups = [
@@ -547,11 +515,11 @@ def render_loadout() -> str:
 
 def update_readme(data: dict[str, Any]) -> None:
     readme_content = f"""<p align="center">
-  <img alt="Signal Run - @{USERNAME}" src="assets/profile/signal-run.svg" width="100%">
+  <img alt="Pilot - {USERNAME}" src="assets/profile/pilot.svg" width="100%">
 </p>
 
 <p align="center">
-  <img alt="Pilot - {USERNAME}" src="assets/profile/pilot.svg" width="100%">
+  <img alt="Signal Run - @{USERNAME}" src="assets/profile/signal-run.svg" width="100%">
 </p>
 
 <p align="center">
@@ -560,6 +528,13 @@ def update_readme(data: dict[str, Any]) -> None:
 
 <p align="center">
   <img alt="Power-Ups - Languages" src="assets/profile/power-ups.svg" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://dealovaa.space"><img src="https://img.shields.io/badge/Website-dealovaa.space-0c1324?style=for-the-badge&logo=google-chrome&logoColor=f472b6&labelColor=060a14" alt="Website"></a>
+  <a href="https://www.linkedin.com/in/dealova-ns"><img src="https://img.shields.io/badge/LinkedIn-Dealova%20Nabila-0c1324?style=for-the-badge&logo=linkedin&logoColor=f472b6&labelColor=060a14" alt="LinkedIn"></a>
+  <a href="https://www.instagram.com/dnabs_"><img src="https://img.shields.io/badge/Instagram-dnabs__-0c1324?style=for-the-badge&logo=instagram&logoColor=f472b6&labelColor=060a14" alt="Instagram"></a>
+  <a href="mailto:dealovasalmah12@gmail.com"><img src="https://img.shields.io/badge/Email-dealovasalmah12%40gmail.com-0c1324?style=for-the-badge&logo=gmail&logoColor=f472b6&labelColor=060a14" alt="Email"></a>
 </p>
 
 """
@@ -571,8 +546,8 @@ def main() -> None:
     data = collect_data()
 
     panels = {
-        "signal-run.svg": render_signal_run_hero(data),
         "pilot.svg": render_pilot(data),
+        "signal-run.svg": render_signal_run_hero(data),
         "loadout.svg": render_loadout(),
         "power-ups.svg": render_power_ups(data),
     }
