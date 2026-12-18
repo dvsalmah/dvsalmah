@@ -1,0 +1,35 @@
+{
+  "username": "dvsalmah",
+  "projects": [
+    {
+      "repo": "dvsalmah/Taskly-app",
+      "category": "WEB APPLICATION",
+      "summary": "Full-stack task management app with a live deployment.",
+      "evidence": "Owner-maintained project; repository homepage and stack are fetched live."
+    },
+    {
+      "repo": "dvsalmah/plymouth-greetings",
+      "category": "LINUX / SYSTEMS",
+      "summary": "Plymouth boot and shutdown theme built with Shell.",
+      "evidence": "Original public repository; current description and language fetched live."
+    },
+    {
+      "repo": "stamparm/thebleep",
+      "category": "OPEN-SOURCE CONTRIBUTION",
+      "summary": "Merged upstream fix for recursive grep correction with regression tests.",
+      "evidence": "Verified merged contribution: https://github.com/stamparm/thebleep/pull/21"
+    },
+    {
+      "repo": "dindawijayanto/spinewise",
+      "category": "TEAM PROJECT",
+      "summary": "Collaborative C++ / OpenGL project with multiple merged feature contributions.",
+      "evidence": "Verified contribution history includes merged PRs #17 and #18."
+    },
+    {
+      "repo": "RafiRaihanGastiadi/ScentPedia_Kelompok7-Project-PAW",
+      "category": "TEAM WEB PROJECT",
+      "summary": "Team web application with merged catalog and interface work.",
+      "evidence": "Public contribution activity includes pushes and review work on merged PRs."
+    }
+  ]
+}
