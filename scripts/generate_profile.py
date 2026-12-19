@@ -398,7 +398,7 @@ def render_signal_run_hero(data: dict[str, Any]) -> str:
     stats = [
         ("LEVEL", str(data["year"])),
         ("REPOSITORIES", str(data["repo_count"])),
-        ("BEST STREAK", f'{data["best_run"]} DAYS'),
+        ("CURRENT STREAK", f'{data["current_run"]} DAYS'),
         ("LANGUAGES", str(len(data["lang_bytes"]))),
     ]
     stat_cards = []
