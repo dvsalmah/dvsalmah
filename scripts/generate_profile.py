@@ -361,7 +361,7 @@ def render_signal_run_hero(data: dict[str, Any]) -> str:
     num_cols = max(1, len(weeks))
     grid_cells = []
     for col_i, wk in enumerate(weeks):
-        t_eat = col_i / max(1, num_cols - 1)
+        t_eat = max(0.001, min(0.98, col_i / max(1, num_cols - 1)))
         t_after = min(0.999, t_eat + 0.018)
         for row_i, day in enumerate(wk[:7]):
             lvl = heat_level(day["contributionCount"], max_c)
@@ -369,15 +369,15 @@ def render_signal_run_hero(data: dict[str, Any]) -> str:
             cy = grid_y + row_i * (cell + gap)
             c_orig = HEATMAP_COLORS[lvl]
             c_empty = HEATMAP_COLORS[0]
-            if lvl > 0 and 0.02 < t_eat < 0.98:
+            if lvl > 0:
                 anim = (
                     f'<animate attributeName="fill" '
-                    f'values="{c_orig};{c_orig};{c_empty};{c_empty}" '
+                    f'values="{c_empty};{c_empty};{c_orig};{c_orig}" '
                     f'keyTimes="0;{t_eat:.3f};{t_after:.3f};1" '
                     f'dur="12s" repeatCount="indefinite"/>'
                 )
                 grid_cells.append(
-                    f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cell}" height="{cell}" rx="3" fill="{c_orig}">{anim}</rect>'
+                    f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cell}" height="{cell}" rx="3" fill="{c_empty}">{anim}</rect>'
                 )
             else:
                 grid_cells.append(
