@@ -514,20 +514,38 @@ def render_loadout() -> str:
 
 
 def update_readme(data: dict[str, Any]) -> None:
-    readme_content = f"""<p align="center">
-  <img alt="Pilot - {USERNAME}" src="assets/profile/pilot.svg" width="100%">
+    readme_content = f"""
+    
+<p align="center">
+  <img
+    alt="Pilot - dvsalmah"
+    src="https://raw.githubusercontent.com/dvsalmah/dvsalmah/output/assets/profile/pilot.svg"
+    width="100%"
+  >
 </p>
 
 <p align="center">
-  <img alt="Signal Run - @{USERNAME}" src="assets/profile/signal-run.svg" width="100%">
+  <img
+    alt="Signal Run - @dvsalmah"
+    src="https://raw.githubusercontent.com/dvsalmah/dvsalmah/output/assets/profile/signal-run.svg"
+    width="100%"
+  >
 </p>
 
 <p align="center">
-  <img alt="Loadout - Tech Stack" src="assets/profile/loadout.svg" width="100%">
+  <img
+    alt="Loadout - Tech Stack"
+    src="https://raw.githubusercontent.com/dvsalmah/dvsalmah/output/assets/profile/loadout.svg"
+    width="100%"
+  >
 </p>
 
 <p align="center">
-  <img alt="Power-Ups - Languages" src="assets/profile/power-ups.svg" width="100%">
+  <img
+    alt="Power-Ups - Languages"
+    src="https://raw.githubusercontent.com/dvsalmah/dvsalmah/output/assets/profile/power-ups.svg"
+    width="100%"
+  >
 </p>
 
 <p align="center">

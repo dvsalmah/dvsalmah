@@ -1,3 +1,4 @@
+
 name: Generate profile panels
 
 on:
@@ -22,8 +23,9 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
     steps:
-      - name: Check out profile repository
+      - name: Check out source repository
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -31,20 +33,34 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate SVG panels from GitHub data
+      - name: Generate SVG panels
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: python scripts/generate_profile.py
 
-      - name: Commit changed panels
+      - name: Check out output branch
+        uses: actions/checkout@v4
+        with:
+          ref: output
+          path: output-branch
+
+      - name: Update generated panels
         run: |
+          mkdir -p output-branch/assets/profile
+          cp assets/profile/*.svg output-branch/assets/profile/
+
+          cd output-branch
+
           git config user.name "dvsalmah"
           git config user.email "dealovasalmah12@gmail.com"
-          git add assets/profile/*.svg README.md
+
+          git add assets/profile/*.svg
+
           if git diff --cached --quiet; then
             echo "Generated panels are unchanged."
             exit 0
           fi
-          git commit -m "chore: refresh generated GitHub profile panels"
-          git push
+
+          git commit -m "chore: refresh generated profile panels"
+          git push origin HEAD:output
